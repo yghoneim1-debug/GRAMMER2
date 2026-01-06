@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suhaila Pro | Pink Vibes Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #f472b6;
+            --secondary: #ec4899;
+            --bg-pink: #fdf2f8;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: #fdf2f8;
+            color: #1e293b;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .bg-animate {
+            background: linear-gradient(-45deg, #fdf2f8, #fbcfe8, #f9a8d4, #fdf2f8);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(244, 114, 182, 0.2);
+            border-radius: 32px;
+            box-shadow: 0 10px 30px -10px rgba(244, 114, 182, 0.3);
+        }
+
+        .sidebar-item.active {
+            background: #fdf2f8;
+            color: #db2777;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            border-radius: 20px;
+        }
+
+        #sidebar {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .sidebar-collapsed #sidebar { width: 90px; }
+        .sidebar-collapsed #main-content { margin-left: 90px; }
+        .sidebar-collapsed .sidebar-text, .sidebar-collapsed .sidebar-footer { display: none; }
+
+        .choice-card {
+            background: white;
+            border: 2px solid #fce7f3;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .choice-card:hover:not(.locked) {
+            border-color: #f472b6;
+            transform: scale(1.02) translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(244, 114, 182, 0.3);
+        }
+
+        .choice-card.correct {
+            background: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46;
+        }
+
+        .choice-card.wrong {
+            background: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+
+        .letter-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            background: #fdf2f8;
+            color: #f472b6;
+        }
+
+        .correct .letter-icon { background: #10b981; color: white; }
+        .wrong .letter-icon { background: #ef4444; color: white; }
+
+        .timer-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .timer-svg {
+            transform: rotate(-90deg);
+            width: 80px;
+            height: 80px;
+        }
+
+        .timer-circle-bg {
+            fill: none;
+            stroke: #fce7f3;
+            stroke-width: 6;
+        }
+
+        .timer-circle-progress {
+            fill: none;
+            stroke: #f472b6;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 900;
+            font-size: 1.25rem;
+            color: #db2777;
+        }
+
+        .timer-urgent {
+            stroke: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: rotate(-90deg) scale(1); }
+            50% { transform: rotate(-90deg) scale(1.05); }
+            100% { transform: rotate(-90deg) scale(1); }
+        }
+    </style>
+</head>
+<body class="p-0 m-0 bg-animate">
+
+    <div class="flex min-h-screen relative">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-80 bg-white border-r border-pink-100 flex flex-col fixed h-full z-50">
+            <div class="p-6 flex flex-col h-full">
+                <button onclick="toggleSidebar()" class="absolute -right-4 top-10 w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center text-white border-4 border-white hover:bg-pink-400 transition-colors z-50">
+                    <span id="toggle-icon">◀</span>
+                </button>
+
+                <div class="flex items-center gap-4 mb-12">
+                    <div class="w-14 h-14 min-w-[56px] bg-pink-500 rounded-2xl flex items-center justify-center shadow-lg shadow-pink-200">
+                        <span class="text-white text-3xl">👑</span>
+                    </div>
+                    <div class="sidebar-text">
+                        <span class="text-2xl font-black tracking-tight text-slate-800 block leading-none">Suhaila<span class="text-pink-500">Pro</span></span>
+                        <span class="text-[10px] text-pink-400 uppercase tracking-widest font-bold">Modals Made Easy</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 flex-1">
+                    <div onclick="showTab('dashboard')" id="nav-dashboard" class="sidebar-item active p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">🏠</span> <span class="sidebar-text">Dashboard</span>
+                    </div>
+                    <div onclick="showTab('quiz')" id="nav-quiz" class="sidebar-item p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">🎮</span> <span class="sidebar-text">Play Quiz</span>
+                    </div>
+                    <div onclick="showTab('grammar')" id="nav-grammar" class="sidebar-item p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">📖</span> <span class="sidebar-text">Cheat Sheet</span>
+                    </div>
+                    <div onclick="showTab('settings')" id="nav-settings" class="sidebar-item p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">⚙️</span> <span class="sidebar-text">Settings</span>
+                    </div>
+                </nav>
+
+                <div class="sidebar-footer mt-auto pt-8 border-t border-pink-100">
+                    <div class="flex justify-between text-[10px] font-black text-pink-400 uppercase mb-2">
+                        <span>Progress Level</span>
+                        <span id="sidebar-level">Lv 1</span>
+                    </div>
+                    <div class="w-full bg-pink-100 h-2 rounded-full overflow-hidden">
+                        <div id="sidebar-progress" class="bg-pink-500 h-full w-0 transition-all duration-700"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="flex-1 ml-80 p-8 lg:p-12 transition-all duration-300">
+            <header class="flex justify-between items-center mb-10">
+                <div>
+                    <h1 id="tab-title" class="text-4xl font-black text-slate-800">Must, Should, Have to! ✨</h1>
+                    <p class="text-pink-400 mt-1 font-bold">Simple rules for smart students!</p>
+                </div>
+                <div class="glass-card px-6 py-3 flex items-center gap-6 bg-white/80">
+                    <div class="text-center">
+                        <span class="text-[10px] text-slate-400 uppercase font-black block">Points</span>
+                        <span class="text-pink-500 font-black text-2xl" id="header-score">0</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-[10px] text-slate-400 uppercase font-black block">Streak</span>
+                        <span class="text-orange-500 font-black text-2xl" id="header-streak">🔥 0</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <div id="dashboard-tab" class="tab-content block">
+                <div class="grid grid-cols-12 gap-6">
+                    <div class="col-span-12 glass-card p-10 bg-white/90">
+                        <h2 class="text-2xl font-black text-slate-800 mb-8 flex items-center gap-3">🚀 Your Learning Journey</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="bg-pink-50 p-6 rounded-3xl border border-pink-100">
+                                <span class="text-pink-400 text-[10px] font-black uppercase">Completed</span>
+                                <p class="text-4xl font-black text-slate-800" id="stat-completed">0 / 45</p>
+                            </div>
+                            <div class="bg-emerald-50 p-6 rounded-3xl border border-emerald-100">
+                                <span class="text-emerald-500 text-[10px] font-black uppercase">Accuracy</span>
+                                <p class="text-4xl font-black text-emerald-600" id="stat-accuracy">0%</p>
+                            </div>
+                            <div class="bg-orange-50 p-6 rounded-3xl border border-orange-100">
+                                <span class="text-orange-500 text-[10px] font-black uppercase">Best Streak</span>
+                                <p class="text-4xl font-black text-orange-600" id="stat-streak">0</p>
+                            </div>
+                            <div class="bg-indigo-50 p-6 rounded-3xl border border-indigo-100">
+                                <span class="text-indigo-500 text-[10px] font-black uppercase">Modal Master</span>
+                                <p class="text-4xl font-black text-indigo-600" id="stat-rank">Beginner</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz -->
+            <div id="quiz-tab" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-6 flex justify-between items-end">
+                        <div class="flex-1">
+                            <span class="text-pink-500 font-black uppercase text-xs" id="question-number">Question 1 of 45</span>
+                            <div class="w-full h-3 bg-white rounded-full border border-pink-100 overflow-hidden mt-2">
+                                <div id="quiz-progress" class="bg-pink-500 h-full w-0 transition-all duration-500"></div>
+                            </div>
+                        </div>
+                        <div class="ml-8">
+                            <div class="timer-container">
+                                <svg class="timer-svg">
+                                    <circle class="timer-circle-bg" cx="40" cy="40" r="34"></circle>
+                                    <circle id="timer-bar" class="timer-circle-progress" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"></circle>
+                                </svg>
+                                <div id="timer-text" class="timer-text">20</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-10 bg-white/95 min-h-[450px] relative">
+                        <h2 id="question-text" class="text-2xl font-bold text-slate-800 leading-relaxed mb-10">Loading...</h2>
+                        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        <div class="mt-12 flex justify-between items-center">
+                            <p id="feedback-text" class="font-bold text-pink-500 italic"></p>
+                            <button id="next-btn" class="hidden bg-pink-500 hover:bg-pink-400 text-white px-10 py-4 rounded-2xl font-black shadow-lg transition-all" onclick="nextQuestion()">Next Question ➔</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cheat Sheet (Simplified) -->
+            <div id="grammar-tab" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="grammar-container"></div>
+            </div>
+
+            <!-- Settings -->
+            <div id="settings-tab" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto glass-card p-10 bg-white/90">
+                    <h2 class="text-2xl font-black mb-8">Preferences</h2>
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-center p-4 bg-pink-50 rounded-2xl">
+                            <div>
+                                <p class="font-bold">Sound Effects</p>
+                                <p class="text-xs text-slate-500">Enable UI audio feedback</p>
+                            </div>
+                            <input type="checkbox" checked class="w-6 h-6 accent-pink-500">
+                        </div>
+                        <div class="flex justify-between items-center p-4 bg-pink-50 rounded-2xl">
+                            <div>
+                                <p class="font-bold">Animations</p>
+                                <p class="text-xs text-slate-500">Enable gradient background effects</p>
+                            </div>
+                            <input type="checkbox" checked onchange="document.body.classList.toggle('bg-animate')" class="w-6 h-6 accent-pink-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let state = { currentIndex: 0, score: 0, streak: 0, bestStreak: 0, correctCount: 0, totalAnswered: 0, isLocked: false };
+        let timerInterval;
+        const TIME_LIMIT = 20;
+
+        const questions = [
+            { q: "You have so many suits. I think you ................ get a new one.", a: "should", o: ["need to", "needn’t", "mustn’t", "should"] },
+            { q: "You ................ remember to bring your ticket or they won’t let you in.", a: "must", o: ["must", "has to", "shouldn’t", "had to"] },
+            { q: "It is getting too late. I ................ go now.", a: "have to", o: ["don’t have to", "had to", "need", "have to"] },
+            { q: "If you want to lose weight, you ................ eat too many carbohydrates.", a: "mustn’t", o: ["needn’t", "mustn’t", "oughtn’t", "don’t need"] },
+            { q: "I’m sorry, you ................ speak loudly in the library.", a: "mustn’t", o: ["have to", "needn’t have", "mustn’t", "don’t have to"] },
+            { q: "You ................ drive so fast inside towns; it’s a law.", a: "mustn’t", o: ["must", "mustn’t", "have to", "had to"] },
+            { q: "You ................ come and be with me all day. It’s my wedding party.", a: "must", o: ["must", "ought", "shouldn’t", "mustn’t"] },
+            { q: "To be fit, you ................ to go on a diet.", a: "need", o: ["should", "couldn’t", "shouldn’t", "need"] },
+            { q: "The sign says, “No smoking,” so you ................ smoke here.", a: "mustn’t", o: ["mustn’t", "shouldn’t", "couldn’t", "needn’t"] },
+            { q: "You ................ to help poor and needy people when they ask for help.", a: "ought", o: ["must", "shouldn’t", "ought", "can"] },
+            { q: "You should ................ water before you pour it into the cup.", a: "boil", o: ["to boiling", "to boil", "boils", "boil"] },
+            { q: "You ................ eat food that smells bad. It can be poisonous.", a: "mustn’t", o: ["shouldn’t", "mustn’t", "needn’t", "oughtn’t"] },
+            { q: "You ................ wash your hands if you have touched an infected bird.", a: "should", o: ["should", "mustn’t", "had to", "will"] },
+            { q: "We ................ help our neighbors with their problems yesterday.", a: "had to", o: ["had to", "must", "have to", "will have to"] },
+            { q: "You mustn’t smoke in hospitals. It is ................ .", a: "banned", o: ["necessary", "banned", "advisable", "mustn’t"] },
+            { q: "We ................ get up early because it was a holiday, so we slept late.", a: "didn’t have to", o: ["needn’t", "needn’t have to", "didn’t have to", "mustn’t"] },
+            { q: "They shouldn’t have wasted their time. They didn’t get the marks they wanted. This sentence expresses ................ .", a: "blame", o: ["blame", "necessity", "prohibition", "deduction"] },
+            { q: "It is really a good play. You ................ to go and see it.", a: "ought", o: ["should", "must", "ought", "can"] },
+            { q: "You ................ hurry or you will miss the meeting.", a: "must", o: ["must", "mustn’t", "shouldn’t", "couldn’t"] },
+            { q: "I suggest that our children ................ sleep early and get up early.", a: "should", o: ["must", "need", "needn’t", "should"] },
+            { q: "Do you ................ wear a suit for the interview?", a: "have to", o: ["should", "must", "have to", "could"] },
+            { q: "Dropping rubbish into the Nile water is ................ .", a: "forbidden", o: ["allowed", "necessary", "forbidden", "advisable"] },
+            { q: "................ I have a ticket to go to this concert or it’s free?", a: "Must", o: ["Can", "Could", "Ought to", "Must"] },
+            { q: "You were wrong. You ................ this bad thing.", a: "shouldn’t have done", o: ["should do", "should have done", "shouldn’t have done", "needn’t do"] },
+            { q: "I couldn’t find any room to stay in, so I ................ sleep in my car.", a: "had to", o: ["must", "had to", "have to", "shouldn’t"] },
+            { q: "You ................ sleep early to be able to catch the early train.", a: "had better", o: ["would better", "shouldn’t", "had better", "prefer"] },
+            { q: "You aren’t allowed to park your car here. This sentence shows ................ .", a: "prohibition", o: ["necessity", "advice", "possibility", "prohibition"] },
+            { q: "Writing this report is not important. You …………………bother yourself .", a: "needn’t", o: ["oughtn't", "mustn't", "needn't", "can't"] },
+            { q: "We mustn't park here. We are not ……………..to park here .", a: "allowed", o: ["forbidden", "prevented", "allowed", "accepted"] },
+            { q: "It was kind of her to bring me some flowers, but she ………….have done it .", a: "needn't", o: ["needn't", "doesn't have", "had hadn't to", "oughtn't"] },
+            { q: "The pupils who escaped yesterday …………………. .", a: "must be punished", o: ["can't punish", "must have punished", "must be punished", "might have punished"] },
+            { q: "She already had some green shoes, so she ………new ones to go with her new green dress.", a: "didn’t have to buy", o: ["had to buy", "needn't buy", "didn’t have to buy", "needed to buy"] },
+            { q: "The mother said to her child , \"You can come with me to the shops but you ……….if you don't want to.\"", a: "needn't", o: ["mustn't", "haven't", "can't", "needn't"] },
+            { q: "The public ……………observe the rules of traffic .", a: "have to", o: ["has to", "have to", "dare", "shall"] },
+            { q: "You ………..brought such heavy clothes. It's not that cold in Aswan.", a: "needn't have", o: ["mustn't have", "can't have", "needn't have", "ought to have"] },
+            { q: "You …………….follow the doctor's prescription to get well soon .", a: "have to", o: ["may", "would", "need", "have to"] },
+            { q: "I'm sorry for not visiting you last night; I ………..see a doctor .", a: "had to", o: ["needn't", "didn't have to", "had to", "must"] },
+            { q: "You are wasteful; you …………………more sugar. We already have a lot at home.", a: "needn't have bought", o: ["can't have bought", "had to buy", "didn't have to buy", "needn't have bought"] },
+            { q: "Ali isn't late for school; he …………………hurry.", a: "needn't", o: ["mustn't", "don't have to", "needn't", "has to"] },
+            { q: "You ………………try my sister's cake now. It's really delicious.", a: "must", o: ["needn't", "had to", "must", "mustn't"] },
+            { q: "I ……………….buy my mother a present on her birthday. One should be grateful.", a: "must", o: ["needn't", "have", "mustn't", "must"] },
+            { q: "In England, most people ……………work until they are 67; it's a work law there.", a: "have to", o: ["mustn't", "have to", "needn't", "shouldn't"] },
+            { q: "Mona is really economical; she ………….more bread. She actually has much in the fridge.", a: "didn’t have to buy", o: ["needn't have bought", "didn’t have to buy", "should have bought", "had to buy"] },
+            { q: "You ……….pass a driving test to have a car in Egypt.", a: "have to", o: ["mustn't", "needn't", "have to", "must"] },
+            { q: "Is it a/an …………………..to take this medicine ?", a: "must", o: ["advice", "unnecessary", "necessary", "must"] }
+        ];
+
+        const AudioFX = {
+            ctx: null, init() { if(!this.ctx) this.ctx = new(window.AudioContext||window.webkitAudioContext)(); },
+            playCorrect() { this.init(); let o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(600,this.ctx.currentTime); g.gain.setValueAtTime(0.1,this.ctx.currentTime); o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime+0.2); },
+            playWrong() { this.init(); let o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.type='square'; o.frequency.setValueAtTime(150,this.ctx.currentTime); g.gain.setValueAtTime(0.05,this.ctx.currentTime); o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime+0.3); }
+        };
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            let timeLeft = TIME_LIMIT;
+            const bar = document.getElementById('timer-bar');
+            const text = document.getElementById('timer-text');
+            const circumference = 213.6;
+            bar.classList.remove('timer-urgent');
+            bar.style.strokeDashoffset = 0;
+            text.innerText = timeLeft;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                text.innerText = timeLeft;
+                bar.style.strokeDashoffset = circumference - (timeLeft / TIME_LIMIT) * circumference;
+                if (timeLeft <= 5) bar.classList.add('timer-urgent');
+                if (timeLeft <= 0) { clearInterval(timerInterval); handleChoice(null, "TIMED_OUT"); }
+            }, 1000);
+        }
+
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+            document.getElementById('toggle-icon').innerText = document.body.classList.contains('sidebar-collapsed') ? '▶' : '◀';
+        }
+
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(id + '-tab').classList.remove('hidden');
+            document.getElementById('nav-' + id).classList.add('active');
+            if (id === 'quiz' && state.totalAnswered === 0) loadQuestion();
+            if (id === 'grammar') renderGrammar();
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('header-score').innerText = state.score;
+            document.getElementById('header-streak').innerText = `🔥 ${state.streak}`;
+            document.getElementById('stat-completed').innerText = `${state.totalAnswered} / ${questions.length}`;
+            document.getElementById('stat-streak').innerText = state.bestStreak;
+            const acc = state.totalAnswered === 0 ? 0 : Math.round((state.correctCount / state.totalAnswered) * 100);
+            document.getElementById('stat-accuracy').innerText = acc + '%';
+            const level = Math.floor(state.score / 200) + 1;
+            document.getElementById('sidebar-level').innerText = `Lv ${level}`;
+            document.getElementById('sidebar-progress').style.width = ((state.score % 200) / 2) + '%';
+        }
+
+        function loadQuestion() {
+            state.isLocked = false;
+            const q = questions[state.currentIndex];
+            document.getElementById('question-number').innerText = `Question ${state.currentIndex + 1} of ${questions.length}`;
+            document.getElementById('quiz-progress').style.width = ((state.currentIndex / questions.length) * 100) + '%';
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback-text').innerText = "";
+            const container = document.getElementById('options-grid');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.o.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = "choice-card p-6 rounded-3xl font-bold text-lg";
+                div.innerHTML = `<div class="letter-icon">${letters[i]}</div><div class="flex-1">${opt}</div>`;
+                div.onclick = () => handleChoice(div, opt);
+                container.appendChild(div);
+            });
+            startTimer();
+        }
+
+        function handleChoice(element, choice) {
+            if (state.isLocked) return;
+            state.isLocked = true;
+            clearInterval(timerInterval);
+            state.totalAnswered++;
+            const correct = questions[state.currentIndex].a;
+            const isCorrect = (choice === correct);
+            document.querySelectorAll('.choice-card').forEach(card => {
+                card.classList.add('locked');
+                if (card.querySelector('.flex-1').innerText === correct) card.classList.add('correct');
+            });
+            const feedback = document.getElementById('feedback-text');
+            if (isCorrect) {
+                AudioFX.playCorrect();
+                state.score += 25; state.streak++; state.correctCount++;
+                feedback.innerText = "Excellent! Correct Answer! ✨";
+                if(element) element.classList.add('correct');
+            } else {
+                AudioFX.playWrong();
+                state.streak = 0;
+                feedback.innerText = choice === "TIMED_OUT" ? "Time's Up!" : "Not quite. Check the rule!";
+                if(element) element.classList.add('wrong');
+            }
+            if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+            document.getElementById('next-btn').classList.remove('hidden');
+            updateUI();
+        }
+
+        function nextQuestion() {
+            state.currentIndex++;
+            if (state.currentIndex < questions.length) loadQuestion();
+            else { alert(`Completed! Your Final Score: ${state.score}`); showTab('dashboard'); }
+        }
+
+        function renderGrammar() {
+            const rules = [
+                { t: "Must = My Rule", r: "Must + Verb", d: "Use this when YOU feel it is important or you are inviting someone.", e: "I must study (I want to pass). / You must come to my party!" },
+                { t: "Have to = The Law", r: "Have to + Verb", d: "Use this for school rules, work laws, or things you can't change.", e: "Students have to wear a uniform (It's a school rule)." },
+                { t: "Mustn't = NO!", r: "Mustn't + Verb", d: "Use this for things that are FORBIDDEN or against the law.", e: "You mustn't smoke here (It is banned)." },
+                { t: "Needn't = You Choose", r: "Needn't / Don't have to", d: "Use this when something is NOT necessary. You don't have to do it if you don't want to.", e: "You needn't hurry (We are not late)." },
+                { t: "Advice = Good Idea", r: "Should / Ought to", d: "Use this to give a suggestion or tell someone what is better to do.", e: "You should sleep early to be fit." },
+                { t: "Yesterday Rules", r: "Had to + Verb", d: "Use this for something that was necessary in the past (yesterday, last week).", e: "I had to see the doctor last night." },
+                { t: "The Wrong Choice", r: "Shouldn't have + PP", d: "Use this when someone did something bad in the past and you are blaming them.", e: "You shouldn't have wasted your time (but you did!)." },
+                { t: "Useless Action", r: "Needn't have + PP", d: "Use this when you did something, but it was actually a waste of time.", e: "She needn't have bought bread (we already have a lot)." }
+            ];
+            const container = document.getElementById('grammar-container');
+            container.innerHTML = rules.map(rule => `
+                <div class="glass-card p-8 bg-white/95">
+                    <h3 class="text-xl font-black text-pink-500 mb-2">${rule.t}</h3>
+                    <p class="text-xs font-black uppercase text-slate-400 mb-4">${rule.r}</p>
+                    <p class="text-slate-600 mb-4">${rule.d}</p>
+                    <div class="p-3 bg-pink-50 rounded-xl italic text-pink-600">"${rule.e}"</div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = () => updateUI();
+    </script>
+</body>
+</html>
